@@ -28,13 +28,31 @@ class RecruitPulseDatabase {
     const dbUrl = process.env.DATABASE_URL;
     if (dbUrl) {
       try {
-        const isLocal = dbUrl.includes('localhost') || dbUrl.includes('127.0.0.1');
-        const pool = new Pool({
-          connectionString: dbUrl,
-          ssl: isLocal ? false : { rejectUnauthorized: false },
-          connectionTimeoutMillis: 6000
-        });
-        const client = await pool.connect();
+        const parsedHost = (() => { try { return new URL(dbUrl).hostname; } catch (_) { return ''; } })();
+        const isLocal = parsedHost === 'localhost' || parsedHost === '127.0.0.1';
+        const isRenderInternal = parsedHost.startsWith('dpg-') && !parsedHost.includes('.');
+        const sslModes = (isLocal || isRenderInternal)
+          ? [false, { rejectUnauthorized: false }]
+          : [{ rejectUnauthorized: false }, false];
+        let pool = null;
+        let client = null;
+        let lastErr = null;
+        for (const sslOption of sslModes) {
+          const candidatePool = new Pool({
+            connectionString: dbUrl,
+            ssl: sslOption,
+            connectionTimeoutMillis: 8000
+          });
+          try {
+            client = await candidatePool.connect();
+            pool = candidatePool;
+            break;
+          } catch (connectErr) {
+            lastErr = connectErr;
+            await candidatePool.end().catch(() => {});
+          }
+        }
+        if (!client || !pool) throw lastErr || new Error('PostgreSQL connection failed');
         try {
           await client.query(`CREATE SCHEMA IF NOT EXISTS "${this.schema}"`);
           await client.query(`SET search_path TO "${this.schema}", public`);
