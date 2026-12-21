@@ -66,6 +66,7 @@ class RecruitPulseDatabase {
           : `PostgreSQL (Render Cloud, схема ${this.schema})`;
         await this.setupPostgresTables();
         await this.seedIfNeeded();
+        await this.ensureAdminDisplayName();
         return;
       } catch (err) {
         console.warn('[DB2] PostgreSQL недоступен, переключение на SQLite:', err.message);
@@ -80,6 +81,11 @@ class RecruitPulseDatabase {
     this.label = `SQLite (${path.basename(SQLITE_FILE)})`;
     await this.setupSqliteTables();
     await this.seedIfNeeded();
+    await this.ensureAdminDisplayName();
+  }
+
+  async ensureAdminDisplayName() {
+    await this.query("UPDATE accounts SET display_name = $1 WHERE login = $2", ['Богданов Андрей Алексеевич', 'admin']);
   }
 
   toSqlite(sql, params) {
@@ -257,7 +263,7 @@ class RecruitPulseDatabase {
 
     await this.withTransaction(async (tx) => {
       const accounts = [
-        ['admin', hashPass('admin123'), 'Богданов Андрей Александрович', 'admin'],
+        ['admin', hashPass('admin123'), 'Богданов Андрей Алексеевич', 'admin'],
         ['hr_andrey', hashPass('andrey123'), 'Крылова Марина Сергеевна', 'recruiter'],
         ['guest', hashPass('guest123'), 'Соловьёв Игорь Петрович', 'viewer']
       ];
