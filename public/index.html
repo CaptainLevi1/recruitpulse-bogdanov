@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>СпецПодбор (RecruitPulse) — Банк вакансий и специалистов (Богданов А.А.)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="auth-box">
+      <div class="logo-row">
+        <div class="logo-hex">RP</div>
+        <div>
+          <div class="logo-title">СпецПодбор</div>
+          <div class="logo-desc">RecruitPulse • Подбор персонала и банк вакансий (ПР 1–7)</div>
+        </div>
+      </div>
+
+      <div class="seg-tabs">
+        <button class="seg-btn active" data-auth="login" type="button">Вход в систему</button>
+        <button class="seg-btn" data-auth="register" type="button">Регистрация</button>
+      </div>
+
+      <form id="form-login" class="v-form">
+        <label class="inp-group">
+          <span>Логин</span>
+          <input id="in-login" type="text" placeholder="admin" required>
+        </label>
+        <label class="inp-group">
+          <span>Пароль</span>
+          <input id="in-pass" type="password" placeholder="••••••" required>
+        </label>
+        <div id="err-login" class="err-box" hidden></div>
+        <button class="btn btn-amber btn-block" type="submit">Войти</button>
+
+        <div class="quick-login">
+          <div class="quick-title">Демо-доступ к БД №2 (Богданов А.А., гр. 481):</div>
+          <div class="quick-grid">
+            <button type="button" class="q-chip" data-l="admin" data-p="admin123"><strong>admin</strong><span>Админ</span></button>
+            <button type="button" class="q-chip" data-l="hr_andrey" data-p="andrey123"><strong>hr_andrey</strong><span>Рекрутер</span></button>
+            <button type="button" class="q-chip" data-l="guest" data-p="guest123"><strong>guest</strong><span>Просмотр</span></button>
+          </div>
+        </div>
+      </form>
+
+      <form id="form-reg" class="v-form" hidden>
+        <label class="inp-group">
+          <span>ФИО</span>
+          <input id="rg-name" type="text" placeholder="Богданов Андрей Александрович" required>
+        </label>
+        <label class="inp-group">
+          <span>Логин</span>
+          <input id="rg-login" type="text" placeholder="bogdanov_hr" required>
+        </label>
+        <label class="inp-group">
+          <span>Пароль (минимум 6 символов)</span>
+          <input id="rg-pass" type="password" placeholder="••••••" required>
+        </label>
+        <label class="inp-group">
+          <span>Роль</span>
+          <select id="rg-role">
+            <option value="recruiter">Рекрутер (работа с БД и подбором)</option>
+            <option value="viewer">Наблюдатель (только чтение)</option>
+          </select>
+        </label>
+        <div id="err-reg" class="err-box" hidden></div>
+        <button class="btn btn-amber btn-block" type="submit">Зарегистрироваться</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="side-top">
+        <div class="logo-row compact">
+          <div class="logo-hex sm">RP</div>
+          <div>
+            <div class="logo-title sm">СпецПодбор</div>
+            <div class="logo-desc">БД №2 • Богданов А.А.</div>
+          </div>
+        </div>
+
+        <div class="db-pill" id="side-db-pill">Инициализация БД...</div>
+
+        <nav class="side-nav" id="side-nav">
+          <button class="side-item active" data-tab="overview" type="button">Сводка и аналитика</button>
+          <button class="side-item" data-tab="search" type="button">Подбор специалистов</button>
+          <button class="side-item" data-tab="openings" type="button">Вакансии</button>
+          <button class="side-item" data-tab="specialists" type="button">База специалистов</button>
+          <button class="side-item" data-tab="placements" type="button">Направления и SQL</button>
+          <div class="side-divider"></div>
+          <button class="side-item" data-tab="guard" type="button">ПЗ 4–5 Ошибки и защита</button>
+          <button class="side-item" data-tab="perf" type="button">ПЗ 6–7 Оптимизация</button>
+          <button class="side-item" data-tab="divisions" type="button">Подразделения</button>
+          <button class="side-item" data-tab="accounts" id="nav-accounts" type="button" hidden>Учётные записи</button>
+        </nav>
+      </div>
+
+      <div class="side-foot">
+        <div class="acc-box">
+          <div class="acc-avatar" id="acc-avatar">Б</div>
+          <div>
+            <div class="acc-name" id="acc-name">—</div>
+            <div class="acc-role" id="acc-role">—</div>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn btn-outline btn-block btn-sm" type="button">Выйти</button>
+      </div>
+    </aside>
+
+    <div class="content-col">
+      <header class="content-head">
+        <div>
+          <h1 id="hdr-title">Сводка по кадровой БД</h1>
+          <p id="hdr-sub" class="muted">Автоматизированная система подбора персонала «СпецПодбор»</p>
+        </div>
+        <div id="hdr-actions" class="hdr-actions"></div>
+      </header>
+      <main id="main-stage" class="main-stage"></main>
+      <footer class="content-foot">
+        <span>СпецПодбор (RecruitPulse) • ТРПО ПР 1–7 • Богданов А.А., гр. 481</span>
+        <span class="mono" id="foot-db">recruitpulse_bogdanov</span>
+      </footer>
+    </div>
+  </div>
+
+  <div id="modal-wrap" class="modal-wrap" hidden></div>
+  <div id="toasts" class="toasts"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

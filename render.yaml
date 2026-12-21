@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: recruitpulse-bogdanov
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SCHEMA
+        value: recruitpulse_bogdanov
+      - key: DATABASE_URL
+        fromDatabase:
+          name: recruitpulse-bogdanov-db
+          property: connectionString
+
+databases:
+  - name: recruitpulse-bogdanov-db
+    databaseName: recruitpulse_bogdanov
+    user: recruitpulse_user
+    region: frankfurt
+    plan: free
